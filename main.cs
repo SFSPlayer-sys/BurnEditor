@@ -1,11 +1,5 @@
 using HarmonyLib;
 using ModLoader;
-using ModLoader.Helpers;
-using UnityEngine;
-using UnityEngine.UI;
-using System.Collections;
-using SFS.Builds;
-using SFS.UI;
 
 namespace BurnEditor
 {
@@ -15,7 +9,7 @@ namespace BurnEditor
         public override string DisplayName => "Burn Editor";
         public override string Author => "SFSGamer";
         public override string MinimumGameVersionNecessary => "1.6.0.0";
-        public override string ModVersion => "v1.0.5";
+        public override string ModVersion => "v1.0.6";
         public override string Description => "Adds a burn planning interface to the build menu.";
 
         static Harmony patcher;

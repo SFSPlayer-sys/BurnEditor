@@ -2,7 +2,6 @@ using HarmonyLib;
 using UnityEngine;
 using SFS.Parts;
 using SFS.Parts.Modules;
-using System.Collections.Generic;
 
 namespace BurnEditor
 {
@@ -16,11 +15,11 @@ namespace BurnEditor
         {
             try
             {
-                // 检查是否有BurnParameters
+                //检查是否有BurnParameters
                 if (PartStatsPatch.partBurnParams.ContainsKey(part))
                 {
                     var burnParams = PartStatsPatch.partBurnParams[part];
-                    
+
                     bool hasMeaningfulData =
                         burnParams.BurnAngle != 0f ||
                         burnParams.BurnIntensity != 0f ||
@@ -29,7 +28,7 @@ namespace BurnEditor
                         !string.IsNullOrEmpty(burnParams.Bottom);
                     if (hasMeaningfulData)
                     {
-                        // 使用现有的BurnMark.BurnSave结构
+                        //写入BurnSave
                         __instance.burns = new BurnMark.BurnSave
                         {
                             angle = burnParams.BurnAngle,
@@ -47,7 +46,7 @@ namespace BurnEditor
             }
             catch (System.Exception)
             {
-                
+
             }
         }
     }

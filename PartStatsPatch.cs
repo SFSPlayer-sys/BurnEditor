@@ -11,11 +11,8 @@ namespace BurnEditor
     [HarmonyPatch(typeof(Part))]
     public class PartStatsPatch
     {
-        // 存储部件的燃烧参数
-        public static System.Collections.Generic.Dictionary<Part, BurnParameters> partBurnParams = 
+        public static System.Collections.Generic.Dictionary<Part, BurnParameters> partBurnParams =
             new System.Collections.Generic.Dictionary<Part, BurnParameters>();
-            
-
 
         [HarmonyPatch("DrawPartStats")]
         [HarmonyPostfix]
@@ -44,12 +41,12 @@ namespace BurnEditor
                 LoadSavedBurnData(displayPart, partBurnParams[displayPart]);
                 var burnParams = partBurnParams[displayPart];
 
-                // 绘制燃烧角度滑块
+                //绘制燃烧角度滑块
                 drawer.DrawSlider(
-                    -500, 
+                    -500,
                     () => $"Burn Angle: {burnParams.BurnAngle:F0}°",
                     () => "0° - 360°",
-                    () => burnParams.BurnAngle / 360f, // 转换为0-1范围
+                    () => burnParams.BurnAngle / 360f,
                     (value, fromInput) => {
                         float newAngle = Mathf.Round((value * 360f) / 15f) * 15f;
                         foreach (var part in allParts) {
@@ -65,12 +62,12 @@ namespace BurnEditor
                     (updateAction) => {
                         burnParams.OnBurnAngleChanged -= updateAction;
                     },
-                    false // startUndoStep参数
+                    false
                 );
 
-                // 绘制燃烧强度滑块
+                //绘制燃烧强度滑块
                 drawer.DrawSlider(
-                    -501, 
+                    -501,
                     () => $"Burn Intensity: {burnParams.BurnIntensity:F2}",
                     () => "0.00 - 1.50",
                     () => burnParams.BurnIntensity / 1.5f,
@@ -89,10 +86,10 @@ namespace BurnEditor
                     (updateAction) => {
                         burnParams.OnBurnIntensityChanged -= updateAction;
                     },
-                    false // startUndoStep参数
+                    false
                 );
 
-                // 绘制 X 滑条（0.00 - 1.00）
+                //绘制X滑块
                 drawer.DrawSlider(
                     -502,
                     () => $"Burn X: {burnParams.X:F2}",
@@ -113,7 +110,7 @@ namespace BurnEditor
                     false
                 );
 
-                // 显示并编辑 Top 文本
+                //编辑Top文本
                 drawer.DrawButton(
                     -503,
                     () => $"Burn Top: {(string.IsNullOrEmpty(burnParams.Top) ? "<empty>" : burnParams.Top)}",
@@ -125,27 +122,12 @@ namespace BurnEditor
                                 "Cancel",
                                 "OK",
                                 (values) => {
-                                    if (values != null && values.Length > 0)
-                                    {
-                                        string newTop = values[0] ?? string.Empty;
-                                        foreach (var part in allParts) {
-                                            if (!partBurnParams.ContainsKey(part))
-                                                partBurnParams[part] = new BurnParameters();
-                                            // 更新
-                                            partBurnParams[part].Top = newTop;
-                                            // 应用效果
-                                            ApplyBurnEffect(part, partBurnParams[part]);
-                                        }
-                                    }
-                                    else
-                                    {
-                                        // 取消输入
-                                        foreach (var part in allParts) {
-                                            if (!partBurnParams.ContainsKey(part))
-                                                partBurnParams[part] = new BurnParameters();
-                                            partBurnParams[part].Top = string.Empty;
-                                            ApplyBurnEffect(part, partBurnParams[part]);
-                                        }
+                                    string newTop = (values != null && values.Length > 0) ? values[0] ?? string.Empty : string.Empty;
+                                    foreach (var part in allParts) {
+                                        if (!partBurnParams.ContainsKey(part))
+                                            partBurnParams[part] = new BurnParameters();
+                                        partBurnParams[part].Top = newTop;
+                                        ApplyBurnEffect(part, partBurnParams[part]);
                                     }
                                 },
                                 CloseMode.Stack,
@@ -159,7 +141,7 @@ namespace BurnEditor
                     (updateAction) => { burnParams.OnTopChanged -= updateAction; }
                 );
 
-                // 显示并编辑 Bottom 文本
+                //编辑Bottom文本
                 drawer.DrawButton(
                     -504,
                     () => $"Burn Bottom: {(string.IsNullOrEmpty(burnParams.Bottom) ? "<empty>" : burnParams.Bottom)}",
@@ -171,27 +153,12 @@ namespace BurnEditor
                                 "Cancel",
                                 "OK",
                                 (values) => {
-                                    if (values != null && values.Length > 0)
-                                    {
-                                        string newBottom = values[0] ?? string.Empty;
-                                        foreach (var part in allParts) {
-                                            if (!partBurnParams.ContainsKey(part))
-                                                partBurnParams[part] = new BurnParameters();
-                                            // 更新
-                                            partBurnParams[part].Bottom = newBottom;
-                                            // 立即应用效果
-                                            ApplyBurnEffect(part, partBurnParams[part]);
-                                        }
-                                    }
-                                    else
-                                    {
-                                        // 取消输入
-                                        foreach (var part in allParts) {
-                                            if (!partBurnParams.ContainsKey(part))
-                                                partBurnParams[part] = new BurnParameters();
-                                            partBurnParams[part].Bottom = string.Empty;
-                                            ApplyBurnEffect(part, partBurnParams[part]);
-                                        }
+                                    string newBottom = (values != null && values.Length > 0) ? values[0] ?? string.Empty : string.Empty;
+                                    foreach (var part in allParts) {
+                                        if (!partBurnParams.ContainsKey(part))
+                                            partBurnParams[part] = new BurnParameters();
+                                        partBurnParams[part].Bottom = newBottom;
+                                        ApplyBurnEffect(part, partBurnParams[part]);
                                     }
                                 },
                                 CloseMode.Stack,
@@ -204,32 +171,42 @@ namespace BurnEditor
                     (updateAction) => { burnParams.OnBottomChanged += updateAction; },
                     (updateAction) => { burnParams.OnBottomChanged -= updateAction; }
                 );
+
+                //可视化编辑
+                drawer.DrawButton(
+                    -505,
+                    () => $"Burn Top Visual: {(string.IsNullOrEmpty(burnParams.Top) ? "<empty>" : "ready")}",
+                    () => "Visual",
+                    () => {
+                        Part[] targetParts = (allParts != null && allParts.Length > 0) ? allParts : new Part[] { __instance };
+                        VisualEditor.Open(targetParts, burnParams.Top, burnParams.Bottom, burnParams.BurnAngle);
+                    },
+                    () => true,
+                    (updateAction) => { burnParams.OnTopChanged += updateAction; },
+                    (updateAction) => { burnParams.OnTopChanged -= updateAction; }
+                );
             }
             catch (System.Exception)
             {
             }
         }
-                // 加载保存的燃烧数据
+
+        //加载燃烧数据
         private static void LoadSavedBurnData(Part part, BurnParameters burnParams)
         {
             try
             {
-                // 检查部件是否有BurnMark组件
                 if (part.burnMark != null && part.burnMark.burn != null)
                 {
-                    // 读取燃烧数据
                     burnParams.BurnAngle = part.burnMark.burn.angle;
                     burnParams.BurnIntensity = part.burnMark.burn.intensity;
                     burnParams.X = part.burnMark.burn.x;
                     burnParams.Top = EncodeSurfaces(part.burnMark.burn.topSurfaces);
                     burnParams.Bottom = EncodeSurfaces(part.burnMark.burn.bottomSurfaces);
-                    
-                    // 应用效果
                     ApplyBurnEffect(part, burnParams);
                 }
                 else
                 {
-                    // 如果没有燃烧数据，重置参数
                     burnParams.BurnAngle = 0f;
                     burnParams.BurnIntensity = 0f;
                     burnParams.X = 0.3f;
@@ -239,39 +216,31 @@ namespace BurnEditor
             }
             catch (System.Exception)
             {
-                
             }
         }
-        
-        // 应用燃烧效果到部件
-        private static void ApplyBurnEffect(Part part, BurnParameters burnParams)
+
+        //应用燃烧效果
+        public static void ApplyBurnEffect(Part part, BurnParameters burnParams)
         {
             try
             {
-                // 当angle和intensity不为0时应用燃烧效果
+                //非0时应用燃烧效果
                 if (burnParams.BurnAngle == 0f && burnParams.BurnIntensity == 0f)
                 {
-                    // 清除燃烧效果
                     if (part.burnMark != null)
                     {
                         part.burnMark.SetOpacity(0f, true);
-                        // 清除燃烧数据
                         part.burnMark.burn = null;
                     }
                     return;
                 }
-                
-                // 确保部件有BurnMark组件
+
                 if (part.burnMark == null)
                 {
                     part.burnMark = part.gameObject.AddComponent<SFS.Parts.Modules.BurnMark>();
                     part.burnMark.Initialize();
                 }
-                
-                // 计算燃烧方向
-                float angleRad = burnParams.BurnAngle * Mathf.Deg2Rad;
-                Vector2 burnDirection = new Vector2(Mathf.Cos(angleRad), Mathf.Sin(angleRad));
-    
+
                 var save = new BurnMark.BurnSave
                 {
                     angle = burnParams.BurnAngle,
@@ -286,9 +255,9 @@ namespace BurnEditor
             }
             catch (System.Exception)
             {
-
             }
         }
+
         private static string EncodeSurfaces(global::Line2[] surfaces)
         {
             if (surfaces == null || surfaces.Length == 0) return string.Empty;
@@ -303,6 +272,7 @@ namespace BurnEditor
             }
             return sb.ToString();
         }
+
         private static string NormalizeSurfaceString(string text)
         {
             if (string.IsNullOrWhiteSpace(text)) return string.Empty;
@@ -310,7 +280,7 @@ namespace BurnEditor
         }
     }
 
-    // 燃烧参数数据类
+    //燃烧参数数据
     public class BurnParameters
     {
         private float burnAngle = 0f;
@@ -318,17 +288,17 @@ namespace BurnEditor
         private float x = 0.3f;
         private string top = "";
         private string bottom = "";
-        
+
         public System.Action OnBurnAngleChanged;
         public System.Action OnBurnIntensityChanged;
         public System.Action OnXChanged;
         public System.Action OnTopChanged;
         public System.Action OnBottomChanged;
-        
-        public float BurnAngle 
-        { 
+
+        public float BurnAngle
+        {
             get => burnAngle;
-            set 
+            set
             {
                 if (burnAngle != value)
                 {
@@ -337,11 +307,11 @@ namespace BurnEditor
                 }
             }
         }
-        
-        public float BurnIntensity 
-        { 
+
+        public float BurnIntensity
+        {
             get => burnIntensity;
-            set 
+            set
             {
                 if (burnIntensity != value)
                 {
@@ -369,16 +339,8 @@ namespace BurnEditor
             get => top;
             set
             {
-                string newValue = value ?? string.Empty;
-                if (top != newValue)
-                {
-                    top = newValue;
-                    OnTopChanged?.Invoke();
-                }
-                else
-                {
-                    OnTopChanged?.Invoke();
-                }
+                top = value ?? string.Empty;
+                OnTopChanged?.Invoke();
             }
         }
 
@@ -387,16 +349,8 @@ namespace BurnEditor
             get => bottom;
             set
             {
-                string newValue = value ?? string.Empty;
-                if (bottom != newValue)
-                {
-                    bottom = newValue;
-                    OnBottomChanged?.Invoke();
-                }
-                else
-                {
-                    OnBottomChanged?.Invoke();
-                }
+                bottom = value ?? string.Empty;
+                OnBottomChanged?.Invoke();
             }
         }
     }
